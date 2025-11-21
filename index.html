@@ -1,0 +1,764 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Didalam Cockpit - Komunitas Formula 1 Indonesia</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* CSS sama seperti sebelumnya, saya singkatkan untuk fokus ke JavaScript */
+        :root {
+            --primary-red: #e10600;
+            --dark-bg: #0f0f0f;
+            --card-bg: #1a1a1a;
+            --accent-yellow: #ffd700;
+            --text-light: #ffffff;
+            --text-gray: #b3b3b3;
+            --success-green: #00ff00;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: var(--dark-bg);
+            color: var(--text-light);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-red) 0%, #b80500 100%);
+            padding: 1rem 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .nav-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .nav-links a:hover {
+            color: var(--accent-yellow);
+        }
+
+        .hero {
+            margin-top: 80px;
+            padding: 4rem 0;
+            text-align: center;
+        }
+        
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(45deg, var(--primary-red), var(--accent-yellow));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .next-race {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 15px;
+            margin: 2rem auto;
+            max-width: 600px;
+            border: 2px solid var(--primary-red);
+            text-align: center;
+        }
+        
+        .countdown {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--accent-yellow);
+            font-family: 'Courier New', monospace;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: var(--primary-red);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #b80500;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-light);
+            border: 2px solid var(--primary-red);
+        }
+        
+        .btn-secondary:hover {
+            background: var(--primary-red);
+            transform: translateY(-2px);
+        }
+
+        .season-selector {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+        
+        .season-btn {
+            background: var(--card-bg);
+            border: 2px solid var(--primary-red);
+            color: var(--text-light);
+            padding: 0.8rem 2rem;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        
+        .season-btn.active {
+            background: var(--primary-red);
+            transform: translateY(-2px);
+        }
+
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+        
+        .tab-btn {
+            background: var(--card-bg);
+            border: 2px solid var(--primary-red);
+            color: var(--text-light);
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        
+        .tab-btn.active {
+            background: var(--primary-red);
+            transform: translateY(-2px);
+        }
+
+        .content-section {
+            display: none;
+            padding: 2rem 0;
+        }
+        
+        .content-section.active {
+            display: block;
+        }
+        
+        .section-title {
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 3rem;
+            color: var(--text-light);
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+        
+        .race-card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 1.5rem;
+            border-left: 5px solid var(--accent-yellow);
+            transition: all 0.3s ease;
+        }
+        
+        .race-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .driver-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+        
+        .driver-card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .driver-photo {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            margin: 0 auto 1rem;
+            border: 3px solid var(--primary-red);
+            background: linear-gradient(45deg, #2a2a2a, #3a3a3a);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--text-gray);
+        }
+
+        .circuits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .circuit-card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        
+        .circuit-layout {
+            width: 100%;
+            height: 150px;
+            background: linear-gradient(45deg, #2a2a2a, #3a3a3a);
+            border-radius: 10px;
+            margin: 1rem 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-gray);
+            font-size: 2rem;
+            border: 2px solid var(--primary-red);
+        }
+
+        .fantasy-dashboard {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 2px solid var(--accent-yellow);
+        }
+        
+        .team-selection {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .selection-card {
+            background: #2a2a2a;
+            padding: 1rem;
+            border-radius: 10px;
+            text-align: center;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .selection-card:hover {
+            border-color: var(--accent-yellow);
+        }
+
+        .selection-card.selected {
+            border-color: var(--success-green);
+            background: rgba(0, 255, 0, 0.1);
+        }
+
+        .footer {
+            background: var(--card-bg);
+            padding: 2rem 0;
+            text-align: center;
+            margin-top: 4rem;
+            border-top: 2px solid var(--primary-red);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 15px;
+            }
+            
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .tabs {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .tab-btn {
+                width: 200px;
+            }
+            
+            .calendar-grid,
+            .driver-grid,
+            .circuits-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-content">
+                <div class="logo">
+                    <i class="fas fa-racing-helmet"></i>
+                    Didalam Cockpit
+                </div>
+                <div class="nav-links">
+                    <a onclick="showSection('calendar')">Jadwal Race</a>
+                    <a onclick="showSection('drivers')">Drivers & Teams</a>
+                    <a onclick="showSection('circuits')">Circuits</a>
+                    <a onclick="showSection('fantasy')">Fantasy League</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <h1>DIDALAM COCKPIT</h1>
+            <p class="hero-tagline">Experience Formula 1 dari perspektif insider. Komunitas premium penggemar F1 Indonesia.</p>
+            
+            <!-- Next Race Widget -->
+            <div class="next-race">
+                <div class="race-header">
+                    <h2>🏁 RACE BERIKUTNYA</h2>
+                    <div class="countdown" id="raceCountdown">00:00:00:00</div>
+                </div>
+                <h3 id="nextRaceName">Japanese Grand Prix 2025</h3>
+                <p id="nextRaceCircuit">📍 Suzuka International Racing Course</p>
+                <p id="nextRaceDate">📅 13 April 2025</p>
+                <div style="margin-top: 1.5rem; display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                    <button class="btn btn-primary" onclick="setReminder()">
+                        <i class="fas fa-bell"></i> Set Reminder
+                    </button>
+                    <button class="btn btn-secondary" onclick="showLiveTiming()">
+                        <i class="fas fa-chart-line"></i> Live Timing
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Season Selector -->
+    <div class="container">
+        <div class="season-selector">
+            <button class="season-btn active" onclick="showSeason('2025')">Musim 2025</button>
+            <button class="season-btn" onclick="showSeason('2026')">Musim 2026</button>
+        </div>
+    </div>
+
+    <!-- Tabs Navigation -->
+    <div class="container">
+        <div class="tabs">
+            <button class="tab-btn active" onclick="showSection('calendar')">
+                <i class="fas fa-calendar-alt"></i> Jadwal Race
+            </button>
+            <button class="tab-btn" onclick="showSection('drivers')">
+                <i class="fas fa-user"></i> Drivers & Teams
+            </button>
+            <button class="tab-btn" onclick="showSection('circuits')">
+                <i class="fas fa-route"></i> Circuit Layouts
+            </button>
+            <button class="tab-btn" onclick="showSection('fantasy')">
+                <i class="fas fa-trophy"></i> Fantasy League
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Race Calendar Section -->
+        <section id="calendar" class="content-section active">
+            <h2 class="section-title">Kalender Race <span id="seasonYear">2025</span></h2>
+            <div class="calendar-grid" id="calendarGrid">
+                <!-- Race cards will be generated by JavaScript -->
+            </div>
+        </section>
+
+        <!-- Drivers & Teams Section -->
+        <section id="drivers" class="content-section">
+            <h2 class="section-title">Drivers & Teams <span id="driversSeasonYear">2025</span></h2>
+            
+            <h3 class="section-subtitle">DRIVERS</h3>
+            <div class="driver-grid" id="driverGrid">
+                <!-- Driver cards will be generated by JavaScript -->
+            </div>
+        </section>
+
+        <!-- Circuits Section -->
+        <section id="circuits" class="content-section">
+            <h2 class="section-title">Circuit Layouts</h2>
+            <div class="circuits-grid" id="circuitsGrid">
+                <!-- Circuit cards will be generated by JavaScript -->
+            </div>
+        </section>
+
+        <!-- Fantasy League Section -->
+        <section id="fantasy" class="content-section">
+            <h2 class="section-title">Fantasy League</h2>
+            <div class="fantasy-dashboard">
+                <div class="budget-display">
+                    💰 Budget Tersisa: <span id="remainingBudget">$100M</span>
+                </div>
+                
+                <h3 class="section-subtitle">PILIH TEAM FANTASY-MU</h3>
+                <div class="team-selection" id="teamSelection">
+                    <!-- Selection cards will be generated by JavaScript -->
+                </div>
+                
+                <div class="submit-section">
+                    <button class="btn btn-primary" style="font-size: 1.1rem; padding: 1rem 2rem;" onclick="submitFantasyTeam()">
+                        <i class="fas fa-rocket"></i> SUBMIT TEAM
+                    </button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 Didalam Cockpit - Komunitas Formula 1 Indonesia. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // ===== SIMPLE JAVASCRIPT YANG PASTI BERFUNGSI =====
+        
+        // Data sederhana
+        const raceCalendar2025 = [
+            { 
+                round: 1, 
+                name: "Bahrain Grand Prix", 
+                circuit: "Bahrain International Circuit", 
+                date: "2025-03-02", 
+                country: "Bahrain", 
+                laps: 57, 
+                flag: "🇧🇭" 
+            },
+            { 
+                round: 2, 
+                name: "Saudi Arabian Grand Prix", 
+                circuit: "Jeddah Corniche Circuit", 
+                date: "2025-03-09", 
+                country: "Saudi Arabia", 
+                laps: 50, 
+                flag: "🇸🇦" 
+            }
+        ];
+
+        const drivers2025 = [
+            {
+                name: "Max Verstappen",
+                team: "Red Bull Racing",
+                number: 1,
+                nationality: "Dutch",
+                price: 35
+            },
+            {
+                name: "Lewis Hamilton",
+                team: "Ferrari", 
+                number: 44,
+                nationality: "British",
+                price: 32
+            }
+        ];
+
+        // ===== FUNGSI SEDERHANA =====
+        
+        function showSection(sectionId) {
+            console.log('Menampilkan section:', sectionId);
+            
+            // Sembunyikan semua section
+            const sections = document.querySelectorAll('.content-section');
+            sections.forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Hapus active dari semua tab
+            const tabs = document.querySelectorAll('.tab-btn');
+            tabs.forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Tampilkan section yang dipilih
+            const targetSection = document.getElementById(sectionId);
+            if (targetSection) {
+                targetSection.classList.add('active');
+            }
+            
+            // Cari dan aktifkan tab yang sesuai
+            const activeTab = Array.from(tabs).find(tab => 
+                tab.textContent.includes(getTabName(sectionId))
+            );
+            if (activeTab) {
+                activeTab.classList.add('active');
+            }
+        }
+
+        function getTabName(sectionId) {
+            const names = {
+                'calendar': 'Jadwal Race',
+                'drivers': 'Drivers & Teams', 
+                'circuits': 'Circuit Layouts',
+                'fantasy': 'Fantasy League'
+            };
+            return names[sectionId] || '';
+        }
+
+        function showSeason(season) {
+            console.log('Mengganti season:', season);
+            
+            // Update tombol season
+            const seasonButtons = document.querySelectorAll('.season-btn');
+            seasonButtons.forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Update teks season
+            document.getElementById('seasonYear').textContent = season;
+            document.getElementById('driversSeasonYear').textContent = season;
+            
+            // Update konten
+            updateContentForSeason(season);
+        }
+
+        function setReminder() {
+            alert('🏎️ Reminder berhasil disetel! Kami akan mengingatkan Anda sebelum race dimulai.');
+        }
+
+        function showLiveTiming() {
+            alert('⏱️ Live Timing akan tersedia saat race weekend!');
+        }
+
+        function submitFantasyTeam() {
+            alert('✅ Team fantasy berhasil disubmit! Good luck!');
+        }
+
+        function addToFantasy(driverName, price) {
+            alert(`✅ ${driverName} ditambahkan ke fantasy team! (-$${price}M)`);
+        }
+
+        function selectDriver(element) {
+            element.classList.toggle('selected');
+        }
+
+        // ===== GENERATE KONTEN =====
+        
+        function updateContentForSeason(season) {
+            const calendarGrid = document.getElementById('calendarGrid');
+            if (calendarGrid) {
+                calendarGrid.innerHTML = generateCalendar(season);
+            }
+        }
+
+        function generateCalendar(season) {
+            const races = season === '2025' ? raceCalendar2025 : [
+                { 
+                    round: 1, 
+                    name: "South African Grand Prix", 
+                    circuit: "Kyalami Grand Prix Circuit", 
+                    date: "2026-03-01", 
+                    country: "South Africa", 
+                    laps: 60, 
+                    flag: "🇿🇦" 
+                }
+            ];
+            
+            return races.map(race => `
+                <div class="race-card">
+                    <div class="race-round">Round ${race.round}</div>
+                    <h3>${race.name} ${race.flag}</h3>
+                    <p>📍 ${race.circuit}</p>
+                    <p>📅 ${new Date(race.date).toLocaleDateString('id-ID')}</p>
+                    <p>🏁 ${race.country} • ${race.laps} laps</p>
+                    <div style="margin-top: 1rem;">
+                        <span style="color: var(--accent-yellow);">⏰ Menunggu Race</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function generateDrivers() {
+            return drivers2025.map(driver => `
+                <div class="driver-card">
+                    <div class="driver-photo">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <h3>#${driver.number} ${driver.name}</h3>
+                    <p style="color: var(--text-gray);">${driver.team}</p>
+                    <p>🇳🇱 ${driver.nationality}</p>
+                    <p style="margin-top: 1rem;">💰 $${driver.price}M</p>
+                    <button class="btn btn-secondary" style="margin-top: 1rem; width: 100%;" 
+                            onclick="addToFantasy('${driver.name}', ${driver.price})">
+                        Add to Fantasy Team
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function generateCircuits() {
+            return `
+                <div class="circuit-card">
+                    <div class="circuit-name">Suzuka International Racing Course</div>
+                    <div class="circuit-country">Japan</div>
+                    <div class="circuit-layout">
+                        <i class="fas fa-route"></i>
+                    </div>
+                    <div class="circuit-stats">
+                        <div class="circuit-stat">
+                            <div class="stat-value">5.807 km</div>
+                            <div class="stat-label">Panjang Sirkuit</div>
+                        </div>
+                        <div class="circuit-stat">
+                            <div class="stat-value">18</div>
+                            <div class="stat-label">Tikungan</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="circuit-card">
+                    <div class="circuit-name">Circuit de Monaco</div>
+                    <div class="circuit-country">Monaco</div>
+                    <div class="circuit-layout">
+                        <i class="fas fa-road"></i>
+                    </div>
+                    <div class="circuit-stats">
+                        <div class="circuit-stat">
+                            <div class="stat-value">3.337 km</div>
+                            <div class="stat-label">Panjang Sirkuit</div>
+                        </div>
+                        <div class="circuit-stat">
+                            <div class="stat-value">19</div>
+                            <div class="stat-label">Tikungan</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function initFantasyTeam() {
+            const teamSelection = document.getElementById('teamSelection');
+            if (teamSelection) {
+                teamSelection.innerHTML = `
+                    <div class="selection-card" onclick="selectDriver(this)">
+                        <h4>Max Verstappen</h4>
+                        <p>Red Bull Racing</p>
+                        <p>💰 $35M</p>
+                    </div>
+                    <div class="selection-card" onclick="selectDriver(this)">
+                        <h4>Lewis Hamilton</h4>
+                        <p>Ferrari</p>
+                        <p>💰 $32M</p>
+                    </div>
+                    <div class="selection-card" onclick="selectDriver(this)">
+                        <h4>Charles Leclerc</h4>
+                        <p>Ferrari</p>
+                        <p>💰 $30M</p>
+                    </div>
+                `;
+            }
+        }
+
+        // ===== COUNTDOWN TIMER =====
+        
+        function updateCountdown() {
+            const raceDate = new Date('2025-04-13T18:00:00+07:00').getTime();
+            const now = new Date().getTime();
+            const distance = raceDate - now;
+            
+            if (distance < 0) {
+                document.getElementById('raceCountdown').textContent = "RACE LIVE!";
+                return;
+            }
+            
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+            
+            document.getElementById('raceCountdown').textContent = 
+                `${days.toString().padStart(2, '0')}:${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // ===== INISIALISASI =====
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Website loaded!');
+            
+            // Isi konten awal
+            updateContentForSeason('2025');
+            document.getElementById('driverGrid').innerHTML = generateDrivers();
+            document.getElementById('circuitsGrid').innerHTML = generateCircuits();
+            initFantasyTeam();
+            
+            // Jalankan countdown
+            updateCountdown();
+            setInterval(updateCountdown, 1000);
+        });
+
+        // Debug info
+        console.log('Semua fungsi tersedia:');
+        console.log('- showSection(sectionId)');
+        console.log('- showSeason(season)'); 
+        console.log('- setReminder()');
+        console.log('- showLiveTiming()');
+        console.log('- submitFantasyTeam()');
+        console.log('- addToFantasy(driverName, price)');
+        console.log('- selectDriver(element)');
+    </script>
+</body>
+</html>
